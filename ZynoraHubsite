@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Zynora Hub</title>
+<style>
+  :root{
+    --bg1:#0b6ef0;
+    --bg2:#2aa0ff;
+    --glass: rgba(255,255,255,0.06);
+    --accent:#ffd166;
+    --text:#eaf2ff;
+  }
+  html,body{
+    height:100%;
+    margin:0;
+    font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background: linear-gradient(135deg,var(--bg1) 0%, var(--bg2) 100%);
+    -webkit-font-smoothing:antialiased;
+    color:var(--text);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  /* decorative blurred shapes */
+  .bg-shapes{
+    position:fixed;
+    inset:0;
+    z-index:0;
+    overflow:hidden;
+    pointer-events:none;
+  }
+  .shape{
+    position:absolute;
+    filter: blur(60px);
+    opacity:0.55;
+    mix-blend-mode:screen;
+  }
+  .shape.one{
+    width:700px;height:700px;background:radial-gradient(circle at 30% 30%, rgba(255,255,255,0.08), transparent 40%), linear-gradient(180deg,#7ad0ff, #0b6ef0);
+    top:-10%;left:-10%;
+  }
+  .shape.two{
+    width:500px;height:500px;background:radial-gradient(circle at 70% 70%, rgba(255,255,255,0.06), transparent 30%), linear-gradient(180deg,#3fc8ff,#2aa0ff);
+    bottom:-10%;right:-10%;
+  }
+
+  /* main card */
+  .card{
+    position:relative;
+    z-index:2;
+    width:min(980px, 92%);
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border-radius:14px;
+    padding:48px;
+    box-shadow: 0 10px 40px rgba(2,6,23,0.35);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.04);
+    display:grid;
+    grid-template-columns: 1fr 320px;
+    gap:28px;
+    align-items:center;
+  }
+
+  /* left content */
+  .left{
+    min-width:0;
+  }
+  .title-wrap{
+    position:relative;
+    display:inline-block;
+    margin-bottom:18px;
+  }
+  .title{
+    font-size: clamp(28px, 6vw, 52px);
+    line-height:1;
+    font-weight:800;
+    letter-spacing: -1px;
+    margin:0;
+  }
+  /* initial blur overlay over title */
+  .title-blur{
+    position:absolute;
+    inset: -8px -12px -8px -12px;
+    border-radius:10px;
+    background: rgba(255,255,255,0.03);
+    backdrop-filter: blur(12px) saturate(120%);
+    -webkit-backdrop-filter: blur(12px) saturate(120%);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+    pointer-events:none;
+  }
+  .title-blur.hidden{
+    opacity:0;
+    transform: translateY(-6px) scale(0.98);
+  }
+
+  .desc{
+    font-size:16px;
+    color: #dceeff;
+    margin:0 0 22px 0;
+    max-width:60ch;
+  }
+
+  .btn-get{
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    padding:12px 18px;
+    background: linear-gradient(90deg,#ffffff11,#ffffff08);
+    border:1px solid rgba(255,255,255,0.06);
+    color:var(--text);
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:700;
+    font-size:15px;
+  }
+  .btn-get:active{ transform: translateY(1px); }
+
+  .note{
+    margin-top:12px;
+    color:rgba(230,244,255,0.7);
+    font-size:13px;
+  }
+
+  /* right column - preview / avatar block */
+  .right{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .preview{
+    width:260px;
+    height:260px;
+    border-radius:12px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border:1px solid rgba(255,255,255,0.04);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    padding:18px;
+    gap:12px;
+    backdrop-filter: blur(6px);
+  }
+  .avatar{
+    width:120px;height:120px;border-radius:999px;background:linear-gradient(90deg,#ffffff22,#ffffff08);display:block;
+  }
+  .preview h4{ margin:0;font-size:16px; font-weight:700;}
+  .credits{ text-align:center; margin-top:20px; color:rgba(235,245,255,0.7); font-size:14px; }
+
+  /* mobile */
+  @media (max-width:820px){
+    .card{ grid-template-columns: 1fr; padding:28px;}
+    .right{ order:-1; margin-bottom:8px;}
+  }
+</style>
+</head>
+<body>
+  <div class="bg-shapes" aria-hidden="true">
+    <div class="shape one"></div>
+    <div class="shape two"></div>
+  </div>
+
+  <main class="card" role="main" aria-labelledby="site-title">
+    <div class="left">
+      <div class="title-wrap" style="position:relative;">
+        <h1 id="site-title" class="title">Zynora Hub</h1>
+        <div id="titleBlur" class="title-blur" aria-hidden="true"></div>
+      </div>
+
+      <p class="desc">a good brookhaven RP hub, with variable functions</p>
+
+      <button id="getScriptBtn" class="btn-get" aria-label="Get script">
+        ⤓ Get Script
+      </button>
+
+      <div id="copyNote" class="note" aria-live="polite" style="opacity:0; transition:opacity .25s;">Script copied!</div>
+
+      <div class="credits" style="margin-top:24px; color:rgba(230,245,255,0.75);">
+        Credits — <strong>Jaozin</strong>
+      </div>
+    </div>
+
+    <aside class="right" aria-hidden="true">
+      <div class="preview">
+        <div class="avatar" id="avatarPreview"></div>
+        <h4>Zynora Hub</h4>
+        <div style="font-size:13px;color:#d9efff;">Brookhaven RP • Tools & CKM</div>
+      </div>
+    </aside>
+  </main>
+
+<script>
+  // ---------- title blur hide after 3s ----------
+  const blur = document.getElementById('titleBlur');
+  setTimeout(() => {
+    blur.classList.add('hidden');
+    // optional: remove element to free up
+    setTimeout(()=> blur.style.display='none', 700);
+  }, 3000);
+
+  // ---------- script text to copy (replace with your final script) ----------
+  const scriptText = `-- Zynora Hub (example)
+local Ice = loadstring(game:HttpGet("https://raw.githubusercontent.com/Baianoscripts/Ice-lib-/refs/heads/main/Protected_3099228043348155.lua.txt"))()
+local Window = Ice.CreateMain()
+Window:SetTitle("Zynora Hub | Brookhaven RP")
+-- add your tabs and functions here...
+`;
+
+  // ---------- copy functionality ----------
+  const btn = document.getElementById('getScriptBtn');
+  const note = document.getElementById('copyNote');
+
+  btn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(scriptText);
+      note.style.opacity = '1';
+      setTimeout(()=> note.style.opacity = '0', 1800);
+    } catch (e) {
+      // fallback for older browsers
+      const ta = document.createElement('textarea');
+      ta.value = scriptText;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); note.style.opacity='1'; setTimeout(()=> note.style.opacity='0',1800); }
+      finally { document.body.removeChild(ta); }
+    }
+  });
+
+  // ---------- optional: set avatar preview (example image) ----------
+  const avatarEl = document.getElementById('avatarPreview');
+  avatarEl.style.backgroundImage = "url('https://www.roblox.com/headshot-thumbnail/image?userId=7134690079&width=420&height=420&format=png')";
+  avatarEl.style.backgroundSize = 'cover';
+  avatarEl.style.backgroundPosition = 'center';
+</script>
+</body>
+</html>
